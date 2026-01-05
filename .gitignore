@@ -1,0 +1,38 @@
+# Environment variables
+.env
+.env.*
+
+# Go build artifacts
+/bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go workspace (Go 1.18+)
+go.work
+go.work.sum
+
+# Dependency directories (if any)
+vendor/
+
+# Logs
+*.log
+
+# Coverage reports
+coverage.out
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+temp/

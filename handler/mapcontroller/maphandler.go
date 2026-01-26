@@ -13,14 +13,18 @@ import (
 	"github.com/pixelcodekky/routingapi/models/geocoding"
 
 	"github.com/gin-gonic/gin"
-	"github.com/go-redis/redis/v8"
 	"github.com/gorilla/websocket"
+	"github.com/redis/go-redis/v9"
 )
 
 // for public use Capitalized names
 var Mapbox_DIRECTION_API_URL string
 var MapboxAccessToken string
 var Mapbox_Geocoding_API_URL string
+
+type LocalGeoService struct {
+	geoService *geocoding.GeoService
+}
 
 func HealthCheckHandler(c *gin.Context) {
 	c.JSON(200, gin.H{
@@ -205,7 +209,7 @@ func OrderTrackingWebSocketHandler(c *gin.Context, ctx context.Context, redisCli
 				log.Printf("Error sending message to WebSocket: %v\n", err)
 				return
 			}
-			log.Printf("Sent message to WebSocket: %s\n", websocket.TextMessage)
+			log.Printf("Sent message to WebSocket: %s\n", fmt.Sprint(websocket.TextMessage))
 		case <-c.Request.Context().Done():
 			// Handle context cancellation (e.g., client disconnects)
 			log.Println("WebSocket connection closed by client")
@@ -326,4 +330,38 @@ func getDirections(startLon, startLat, endLon, endLat float64) (geocoding.Direct
 
 	return dirResponse, nil
 
+}
+
+func UpdateRiderLocation(ctx context.Context, rdb *redis.Client, riderID string, lon, lat float64) error {
+	err := rdb.GeoAdd(ctx, "riders:online", &redis.GeoLocation{
+		Name:      riderID,
+		Longitude: lon,
+		Latitude:  lat,
+	}).Err()
+
+	return err
+}
+
+func GetNearbyRiders(ctx context.Context, rdb *redis.Client, lon, lat float64, radius float64) ([]redis.GeoLocation, error) {
+	result, err := rdb.GeoSearchLocation(ctx, "riders:online", &redis.GeoSearchLocationQuery{
+		GeoSearchQuery: redis.GeoSearchQuery{
+			Latitude:  lat,
+			Longitude: lon,
+			Radius:    radius,
+			Count:     5,
+			Sort:      "ASC",
+		},
+		WithCoord: true,
+	}).Result()
+
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
+}
+
+func RemoveRider(ctx context.Context, rdb *redis.Client, riderId string) error {
+	err := rdb.ZRem(ctx, "riders:online", riderId).Err()
+	return err
 }

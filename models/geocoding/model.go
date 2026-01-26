@@ -1,5 +1,7 @@
 package geocoding
 
+import "github.com/redis/go-redis/v9"
+
 type Coordinates struct {
 	Longitude float64 `json:"longitude"`
 	Latitude  float64 `json:"latitude"`
@@ -193,4 +195,8 @@ type DriverLocation struct {
 	OrderID   string  `json:"order_id"`
 	Latitude  float64 `json:"latitude"`
 	Longitude float64 `json:"longitude"`
+}
+
+type GeoService struct {
+	client *redis.Client
 }

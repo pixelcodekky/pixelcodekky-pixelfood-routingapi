@@ -6,13 +6,15 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/pixelcodekky/routingapi/handler/mapcontroller"
-
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	"github.com/go-redis/redis/v8"
+
+	// "github.com/go-redis/redis/v8"
 	"github.com/gorilla/websocket"
 	"github.com/joho/godotenv"
+	"github.com/redis/go-redis/v9"
+
+	"github.com/pixelcodekky/routingapi/handler/mapcontroller"
 )
 
 var ctx = context.Background()
